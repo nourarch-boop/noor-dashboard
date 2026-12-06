@@ -132,6 +132,12 @@
           "start": "2026-06-01",
           "end": "2026-06-30",
           "colorIndex": 11
+        },
+        {
+          "name": "Preliminery Design submission",
+          "start": "2026-10-01",
+          "end": "2026-12-31",
+          "colorIndex": 12
         }
       ]
     }
