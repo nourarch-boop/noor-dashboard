@@ -33,7 +33,15 @@
           ]
         },
         {
-          "name": "Detail design"
+          "name": "Detail design",
+          "milestones": [
+            {
+              "name": "Detail Design",
+              "start": "2026-07-15",
+              "end": "2027-02-02",
+              "colorIndex": 3
+            }
+          ]
         }
       ],
       "milestones": [
@@ -64,6 +72,13 @@
       "progress": 0,
       "status": "Planned",
       "milestone": "Next milestone · Site mobilisation",
+      "subcategories": []
+    },
+    {
+      "name": "Authority Approvals",
+      "progress": 0,
+      "status": "Planned",
+      "milestone": "Next milestone not set",
       "subcategories": []
     }
   ]
