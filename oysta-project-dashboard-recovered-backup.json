@@ -58,7 +58,21 @@
       "progress": 0,
       "status": "Planned",
       "milestone": "Next milestone not set",
-      "subcategories": []
+      "subcategories": [],
+      "milestones": [
+        {
+          "name": "Shoring works",
+          "start": "2025-08-10",
+          "end": "2025-11-15",
+          "colorIndex": 4
+        },
+        {
+          "name": "Piling works",
+          "start": "2026-08-10",
+          "end": "2026-12-31",
+          "colorIndex": 5
+        }
+      ]
     },
     {
       "name": "IFC",
