@@ -86,7 +86,21 @@
       "progress": 0,
       "status": "Planned",
       "milestone": "Next milestone · Site mobilisation",
-      "subcategories": []
+      "subcategories": [],
+      "milestones": [
+        {
+          "name": "Shoring works",
+          "start": "2026-01-02",
+          "end": "2026-12-15",
+          "colorIndex": 6
+        },
+        {
+          "name": "Piling works",
+          "start": "2027-01-01",
+          "end": "2027-10-30",
+          "colorIndex": 7
+        }
+      ]
     },
     {
       "name": "Authority Approvals",
