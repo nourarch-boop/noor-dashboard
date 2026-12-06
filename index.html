@@ -23,6 +23,8 @@
 .timeline{margin-top:20px}.timeline h3{margin-bottom:8px}
 .timeline-row,.timeline-axis{display:grid;grid-template-columns:minmax(92px,27%) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
 .timeline-axis div{display:flex;justify-content:space-between;gap:8px}
+.timeline-axis div{position:relative}.timeline-axis small{white-space:nowrap}.year-tick{position:absolute;transform:translateX(-50%)}
+@media(max-width:760px){.timeline-axis .year-tick{display:none}}
 .timeline-label{overflow-wrap:anywhere;font-size:14px}
 .timeline-track{position:relative;height:29px;border-radius:5px;background:#eef1f6}
 .timeline-bar{position:absolute;height:8px;border-radius:4px;min-width:4px;top:5px;background:#244cce}
@@ -189,6 +191,8 @@ function persistStages(){
  try { localStorage.setItem(key,JSON.stringify(stages)); return true; } catch { return false; }
 }
 const dateLabel=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const timelineStart=Date.UTC(2024,10,1);
+const timelineEnd=Date.UTC(2030,11,31);
 function renderTimeline(){
  timeline.replaceChildren();
  const rows=stages.map(stage=>dateGroups.flatMap(group=>{
@@ -198,19 +202,16 @@ function renderTimeline(){
    return [{group,start:Date.parse(start || finish),end:Date.parse(finish || start),
      label:group.label+' '+(start && finish?'dates':start?'start':'finish')}];
  }));
- const points=rows.flat().flatMap(range=>[range.start,range.end]);
- if(!points.length){
-   timeline.append(element('p','muted','Enter and save a stage date to plot it here.'));
-   return;
- }
- const first=Math.min(...points);
- const last=Math.max(...points);
- const span=last-first;
- const percent=date=>span?2+96*(date-first)/span:50;
+ const percent=date=>2+96*(date-timelineStart)/(timelineEnd-timelineStart);
  const axis=element('div','timeline-axis');
  const labels=element('div','');
- labels.append(element('small','',dateLabel.format(first)));
- if(span) labels.append(element('small','',dateLabel.format(last)));
+ labels.append(element('small','','Nov 2024'));
+ for(const year of [2026,2027,2028,2029]){
+   const tick=element('small','year-tick','Jan '+year);
+   tick.style.left=percent(Date.UTC(year,0,1))+'%';
+   labels.append(tick);
+ }
+ labels.append(element('small','','Dec 2030'));
  axis.append(element('span',''),labels);
  timeline.append(axis);
  stages.forEach((stage,index)=>{
@@ -219,10 +220,17 @@ function renderTimeline(){
    const descriptions=[];
    for(const range of rows[index]){
      const bar=element('span','timeline-bar '+range.group.className);
-     bar.style.left=percent(range.start)+'%';
-     bar.style.width=(percent(range.end)-percent(range.start))+'%';
+
      const text=range.label+' '+dateLabel.format(range.start)+(range.end!==range.start?' to '+dateLabel.format(range.end):'');
      bar.title=text;
+     if(range.end<timelineStart || range.start>timelineEnd){
+       descriptions.push(text+' (outside the timeline)');
+       continue;
+     }
+     const visibleStart=Math.max(range.start,timelineStart);
+     const visibleEnd=Math.min(range.end,timelineEnd);
+     bar.style.left=percent(visibleStart)+'%';
+     bar.style.width=(percent(visibleEnd)-percent(visibleStart))+'%';
      descriptions.push(text);
      track.append(bar);
    }
@@ -240,6 +248,7 @@ function renderTimeline(){
    legend.append(label);
  }
  timeline.append(legend);
+ if(!rows.some(ranges=>ranges.length)) timeline.append(element('p','muted','Enter and save a stage date to plot it here.'));
 }
 function toggleForm(open){
  form.hidden=!open;
