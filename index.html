@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Dashboard — Stage and color preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#18243a;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{width:min(1080px,94%);margin:36px auto}header{margin-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em}h2{font-size:22px}small,.muted{color:#52617a}.grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px}article,aside{background:white;border:1px solid #d9e0eb;border-radius:16px;overflow:hidden}.inner,aside{padding:24px}.ribbon{height:14px;background:var(--gradient)}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stages{display:grid;list-style:none;padding:0;gap:12px;margin:20px 0 0}.stage{border:1px solid #d9e0eb;border-radius:10px;padding:14px 16px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.badge{font-size:13px;padding:3px 8px;border-radius:5px;white-space:nowrap;background:#eef1f6;color:#52617a}.active{background:#e6f5ec;color:#17643e}.track{height:6px;background:#e8edf6;border-radius:4px;margin:8px 0}.bar{height:100%;background:#244cce;border-radius:4px}label{display:block;font-weight:600;margin-bottom:5px}button,input,select{font:inherit;border-radius:7px;padding:8px 10px}button{background:#244cce;color:white;border:1px solid #244cce;cursor:pointer;font-weight:600}button.secondary{background:white;color:#244cce}input,select{width:100%;color:inherit;background:white;border:1px solid #8492a8}:focus-visible{outline:2px solid #244cce;outline-offset:3px}form{margin-top:16px;padding:14px;background:#f3f5fa;border-radius:8px}.actions{margin-top:10px;display:flex;gap:8px}aside h2{margin-bottom:14px}.sample{height:90px;border-radius:10px;background:var(--gradient);margin:14px 0}.swatches{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}.color{display:inline-block;width:16px;height:16px;vertical-align:middle;border:1px solid #8492a8;border-radius:4px;margin-right:8px}.note{margin-top:14px}#feedback:not(:empty){margin-top:12px}@media(max-width:720px){.grid{grid-template-columns:1fr}.inner,aside{padding:16px}}
+
+.phase-details{margin-top:12px;border-top:1px solid #d9e0eb;padding-top:10px}
+.phase-details summary{cursor:pointer;font-weight:600}
+.phase-list{margin:8px 0 0;padding-left:24px}
+.phase-list li{padding:3px 0;overflow-wrap:anywhere}
+
+.stage-layout{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:14px;margin-top:20px}
+.stage-layout .stages{margin:0;gap:6px;align-content:start}
+.stage-choice{display:block;width:100%;text-align:left;overflow-wrap:anywhere;background:transparent;color:inherit;border:1px solid #8492a8}
+.stage-choice[aria-pressed="true"]{background:#244cce;color:#fff}
+.stage-name{overflow-wrap:anywhere}
+@media(max-width:470px){.stage-layout{grid-template-columns:1fr}}
+
+.date-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0 0 12px}
+.date-pair legend{font-weight:600;margin-bottom:5px}
+.date-pair label{font-size:13px;min-width:0}
+.date-pair input{min-width:0;font-size:14px;padding:6px;margin-top:3px}
+.timeline{margin-top:20px}.timeline h3{margin-bottom:8px}
+.timeline-row,.timeline-axis{display:grid;grid-template-columns:minmax(92px,27%) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.timeline-axis div{display:flex;justify-content:space-between;gap:8px}
+.timeline-label{overflow-wrap:anywhere;font-size:14px}
+.timeline-track{position:relative;height:29px;border-radius:5px;background:#eef1f6}
+.timeline-bar{position:absolute;height:8px;border-radius:4px;min-width:4px;top:5px;background:#244cce}
+.timeline-bar.expected{top:16px;background:#087b70}
+.timeline-keys{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.timeline-keys i{display:inline-block;width:12px;height:6px;border-radius:3px;margin-right:5px;background:#244cce;vertical-align:middle}
+.timeline-keys .expected{background:#087b70}
+@media(max-width:500px){.date-pair{grid-template-columns:1fr}}
+</style>
+<main>
+<header><p class="muted">Windows desktop · Design preview</p><h1>Project Dashboard</h1><p class="muted">Review the project stages and explore the gradient palettes.</p></header>
+<div class="grid">
+<article aria-labelledby="project"><div class="ribbon" aria-hidden="true"></div><div class="inner">
+<small>Project</small><h2 id="project">Oysta By Richmind</h2>
+<div class="heading" style="margin-top:18px"><strong>Project stages</strong> <small>Illustrative progress and milestones</small><button id="add" type="button" aria-expanded="false" aria-controls="stage-form">+ Add stage</button></div>
+<form id="stage-form" hidden><label for="stage-name">Stage name</label><input id="stage-name" placeholder="e.g. Handover" required maxlength="80"><div class="actions"><button type="submit">Add stage</button><button id="cancel" class="secondary" type="button">Cancel</button></div></form>
+<p id="feedback" role="status" class="muted"></p><div class="stage-layout"><nav aria-label="Project stages"><ol id="stages" class="stages"></ol></nav><section id="stage-detail" aria-label="Selected stage details" aria-live="polite"></section></div><section class="timeline" aria-labelledby="timeline-title"><h3 id="timeline-title">Stage timeline</h3><div id="stage-timeline"></div></section>
+</div></article>
+<aside aria-labelledby="palette-title"><h2 id="palette-title">Gradient references</h2><label for="palette">Preview palette</label><select id="palette"></select><div class="sample" aria-hidden="true"></div><ul id="swatches" class="swatches"></ul><p class="muted note">Horizon is the working accent. The gradient appears on the project header. Solid surfaces and labeled badges keep stage details readable.</p></aside>
+</div>
+</main>
+<script>
+const palettes={
+ Horizon:[['D9D9D9',0],['EF8A6C',37],['1E92FF',67],['B8DCFE',100]],
+ Riviera:[['FFF2DF',0],['FBFF81',35],['3EFFF9',57],['0008ED',100]],
+ Sorbet:[['CF7C95',0],['F6B86F',37],['EA587F',67],['957EF3',100]],
+ Aurora:[['EB84F8',0],['8558D7',37],['59D07F',67],['A5FAD6',100]],
+ Blossom:[['FF9B9A',0],['FFDECC',37],['FEF597',67],['D898CA',100]],
+ Opal:[['FF9B9A',0],['F6C46B',37],['B88DEB',52],['8CB2F8',100]],
+ Synthwave:[['9A9AFF',0],['DF0FFF',37],['FF3EA8',67],['EBF88C',100]],
+ Afterglow:[['1653B8',0],['4A70C1',30],['7289C6',57],['E26C29',100]],
+ Ember:[['34317B',0],['D64406',45],['E79A6B',75],['FD9950',100]],
+ Supernova:[['FFCA7C',0],['8381FF',35],['F90021',56],['000B21',100]]
+};
+const designPhases=['Pre-concept','Concept','Schematic','Detail design'];
+let designExpanded=true;
+const defaults=[
+ {name:'Design',progress:65,status:'In progress',milestone:'Next milestone · Detailed design approval'},
+ {name:'Tender',progress:0,status:'Planned',milestone:'Next milestone not set'},
+ {name:'IFC',progress:0,status:'Planned',milestone:'Next milestone not set'},
+ {name:'Construction',progress:0,status:'Planned',milestone:'Next milestone · Site mobilisation'}
+];
+function includeDefaultStages(saved){
+ const result=saved.slice();
+ for(const [index, stage] of defaults.entries()){
+   if(result.some(item=>item.name.toLowerCase()===stage.name.toLowerCase())) continue;
+   const next=defaults.slice(index+1).find(candidate=>result.some(item=>item.name===candidate.name));
+   const position=next?result.findIndex(item=>item.name===next.name):result.length;
+   result.splice(position,0,stage);
+ }
+ return result;
+}
+const key='project-dashboard-preview-stages-v1';
+let stages=defaults.slice();
+let selectedName=defaults[0].name;
+try { const saved=JSON.parse(localStorage.getItem(key)); if(Array.isArray(saved)) stages=includeDefaultStages(saved); } catch {}
+const list=document.querySelector('#stages');
+const detail=document.querySelector('#stage-detail');
+const timeline=document.querySelector('#stage-timeline');
+const form=document.querySelector('#stage-form');
+const input=document.querySelector('#stage-name');
+const add=document.querySelector('#add');
+const feedback=document.querySelector('#feedback');
+function element(tag, name, content){
+ const node=document.createElement(tag);
+ node.className=name;
+ if(content!==undefined) node.textContent=content;
+ return node;
+}
+function renderStages(){
+ list.replaceChildren();
+ for(const stage of stages){
+   const item=element('li','');
+   const button=element('button','stage-choice',stage.name);
+   button.type='button';
+   button.setAttribute('aria-controls','stage-detail');
+   button.setAttribute('aria-pressed',String(stage.name===selectedName));
+   button.onclick=()=>{
+     selectedName=stage.name;
+     for(const child of list.children){
+       const choice=child.firstElementChild;
+       choice.setAttribute('aria-pressed',String(choice===button));
+     }
+     renderDetail(stage);
+   };
+   item.append(button);
+   list.append(item);
+ }
+ renderDetail(stages.find(stage=>stage.name===selectedName) ?? stages[0]);
+ renderTimeline();
+}
+function renderDetail(stage){
+ const entry=element('div','stage');
+ const row=element('div','row');
+ row.append(element('h3','stage-name',stage.name),element('span',stage.status==='In progress'?'badge active':'badge',stage.status));
+ const track=element('div','track');
+ track.setAttribute('aria-hidden','true');
+ const bar=element('div','bar');
+ bar.style.width=stage.progress+'%';
+ track.append(bar);
+ entry.append(row,track,element('small','',stage.progress+'% complete · '+stage.milestone));
+ if(stage.name==='Design'){
+   const details=element('details','phase-details');
+   details.open=designExpanded;
+   details.ontoggle=()=>{designExpanded=details.open;};
+   const phases=element('ol','phase-list');
+   for(const phase of designPhases) phases.append(element('li','',phase));
+   details.append(element('summary','','Design phases'),phases);
+   entry.append(details);
+ }
+ entry.append(buildDateForm(stage));
+ detail.replaceChildren(entry);
+}
+const dateGroups=[
+ {label:'Actual',start:'actualStart',finish:'actualFinish',className:'actual'},
+ {label:'Expected',start:'expectedStart',finish:'expectedFinish',className:'expected'}
+];
+function buildDateForm(stage){
+ const editor=element('form','date-editor');
+ editor.setAttribute('aria-label',stage.name+' dates');
+ const fields={};
+ for(const group of dateGroups){
+   const pair=element('fieldset','date-pair');
+   pair.append(element('legend','',group.label+' dates'));
+   for(const [key,label] of [[group.start,'Start date'],[group.finish,'Finish date']]){
+     const wrapper=element('label','',label);
+     const field=element('input','');
+     field.type='date';
+     field.value=stage[key] ?? '';
+     field.oninput=()=>{
+       fields[group.finish].setCustomValidity('');
+       note.textContent='';
+     };
+     fields[key]=field;
+     wrapper.append(field);
+     pair.append(wrapper);
+   }
+   editor.append(pair);
+ }
+ const save=element('button','','Save dates');
+ save.type='submit';
+ const note=element('p','muted note');
+ note.setAttribute('role','status');
+ editor.append(save,note);
+ editor.onsubmit=event=>{
+   event.preventDefault();
+   for(const group of dateGroups){
+     const start=fields[group.start];
+     const finish=fields[group.finish];
+     if(start.value && finish.value && finish.valueAsNumber<start.valueAsNumber){
+       finish.setCustomValidity(group.label+' finish must be on or after its start.');
+       finish.reportValidity();
+       return;
+     }
+   }
+   for(const [key,field] of Object.entries(fields)) stage[key]=field.value;
+   const saved=persistStages();
+   renderTimeline();
+   note.textContent=saved?'Dates saved.':'Dates updated for this session.';
+ };
+ return editor;
+}
+function persistStages(){
+ try { localStorage.setItem(key,JSON.stringify(stages)); return true; } catch { return false; }
+}
+const dateLabel=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function renderTimeline(){
+ timeline.replaceChildren();
+ const rows=stages.map(stage=>dateGroups.flatMap(group=>{
+   const start=stage[group.start];
+   const finish=stage[group.finish];
+   if(!start && !finish) return [];
+   return [{group,start:Date.parse(start || finish),end:Date.parse(finish || start),
+     label:group.label+' '+(start && finish?'dates':start?'start':'finish')}];
+ }));
+ const points=rows.flat().flatMap(range=>[range.start,range.end]);
+ if(!points.length){
+   timeline.append(element('p','muted','Enter and save a stage date to plot it here.'));
+   return;
+ }
+ const first=Math.min(...points);
+ const last=Math.max(...points);
+ const span=last-first;
+ const percent=date=>span?2+96*(date-first)/span:50;
+ const axis=element('div','timeline-axis');
+ const labels=element('div','');
+ labels.append(element('small','',dateLabel.format(first)));
+ if(span) labels.append(element('small','',dateLabel.format(last)));
+ axis.append(element('span',''),labels);
+ timeline.append(axis);
+ stages.forEach((stage,index)=>{
+   const row=element('div','timeline-row');
+   const track=element('div','timeline-track');
+   const descriptions=[];
+   for(const range of rows[index]){
+     const bar=element('span','timeline-bar '+range.group.className);
+     bar.style.left=percent(range.start)+'%';
+     bar.style.width=(percent(range.end)-percent(range.start))+'%';
+     const text=range.label+' '+dateLabel.format(range.start)+(range.end!==range.start?' to '+dateLabel.format(range.end):'');
+     bar.title=text;
+     descriptions.push(text);
+     track.append(bar);
+   }
+   track.setAttribute('role','img');
+   track.setAttribute('aria-label',descriptions.join('. ') || 'Dates not set');
+   row.append(element('span','timeline-label',stage.name),track);
+   timeline.append(row);
+ });
+ const legend=element('div','timeline-keys');
+ for(const group of dateGroups){
+   const label=element('small','',group.label);
+   const sample=element('i',group.className);
+   sample.setAttribute('aria-hidden','true');
+   label.prepend(sample);
+   legend.append(label);
+ }
+ timeline.append(legend);
+}
+function toggleForm(open){
+ form.hidden=!open;
+ add.setAttribute('aria-expanded',String(open));
+ if(open) input.focus(); else {form.reset();input.setCustomValidity('');add.focus();}
+}
+add.onclick=()=>toggleForm(form.hidden);
+document.querySelector('#cancel').onclick=()=>toggleForm(false);
+input.oninput=()=>input.setCustomValidity('');
+form.onkeydown=event=>{if(event.key==='Escape') toggleForm(false);};
+form.onsubmit=event=>{
+ event.preventDefault();
+ const name=input.value.trim();
+ if(!name || stages.some(stage=>stage.name.toLowerCase()===name.toLowerCase())){
+   input.setCustomValidity(name?'A stage with this name already exists.':'Enter a stage name.');
+   input.reportValidity();
+   return;
+ }
+ stages.push({name,progress:0,status:'Planned',milestone:'Next milestone not set'});
+ selectedName=name;
+ const saved=persistStages();
+ renderStages();
+ toggleForm(false);
+ feedback.textContent=saved?name+' added.':name+' added for this session.';
+};
+const palette=document.querySelector('#palette');
+for(const name of Object.keys(palettes)) palette.add(new Option(name,name));
+function renderPalette(){
+ const stops=palettes[palette.value];
+ document.documentElement.style.setProperty('--gradient','linear-gradient(90deg,'+stops.map(([hex,pct])=>'#'+hex+' '+pct+'%').join(',')+')');
+ const swatches=document.querySelector('#swatches');
+ swatches.replaceChildren();
+ for(const [hex,pct] of stops){
+   const item=element('li','');
+   const chip=element('span','color');
+   chip.style.backgroundColor='#'+hex;
+   item.append(chip,element('code','','#'+hex+' · '+pct+'%'));
+   swatches.append(item);
+ }
+}
+palette.onchange=renderPalette;
+renderPalette();
+renderStages();
+</script>
+</html>
