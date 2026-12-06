@@ -107,7 +107,33 @@
       "progress": 0,
       "status": "Planned",
       "milestone": "Next milestone not set",
-      "subcategories": []
+      "subcategories": [],
+      "milestones": [
+        {
+          "name": "Preconcept",
+          "start": "2024-12-01",
+          "end": "2024-12-23",
+          "colorIndex": 8
+        },
+        {
+          "name": "Concept approval",
+          "start": "2025-03-01",
+          "end": "2025-04-08",
+          "colorIndex": 9
+        },
+        {
+          "name": "Concept approval R2",
+          "start": "2025-08-01",
+          "end": "2025-09-01",
+          "colorIndex": 10
+        },
+        {
+          "name": "Concept approval R3",
+          "start": "2026-06-01",
+          "end": "2026-06-30",
+          "colorIndex": 11
+        }
+      ]
     }
   ]
 }

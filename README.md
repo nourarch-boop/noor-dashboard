@@ -11,4 +11,4 @@ The dashboard saves changes in the current browser when local storage is availab
 
 ## Recovered project data
 
-To continue on another PC, download `oysta-project-dashboard-recovered-backup.json`, open `index.html`, and select **Restore backup**. The file contains four Design milestones, two Tender milestones, two Construction milestones, and the Authority Approvals stage recovered from the dashboard screenshots. The Authority Approvals milestones need their exact dates from a dashboard export. Later browser edits can be transferred by downloading a new backup.
+To continue on another PC, download `oysta-project-dashboard-recovered-backup.json`, open `index.html`, and select **Restore backup**. The file contains four Design milestones, two Tender milestones, two Construction milestones, and four Authority Approvals milestones recovered from the dashboard screenshots. The fifth Authority Approvals milestone still needs its full name and exact dates. Later browser edits can be transferred by downloading a new backup.
