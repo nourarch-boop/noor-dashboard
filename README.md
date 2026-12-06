@@ -8,3 +8,7 @@ Noor Dashboard is a browser-based project dashboard for Oysta By Richmind. Downl
 - Use **Download backup** to save a copy of your stages, subcategories, dates, and milestones. **Restore backup** loads that copy after confirmation.
 
 The dashboard saves changes in the current browser when local storage is available. Project data entered in the browser stays local. The progress figures and next-milestone summaries included in the app are illustrative.
+
+## Recovered project data
+
+To continue on another PC, download `oysta-project-dashboard-recovered-backup.json`, open `index.html`, and select **Restore backup**. The file contains the three Design milestones recovered from the dashboard screenshot. Later browser edits can be transferred by downloading a new backup.

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "stages": [
+    {
+      "name": "Design",
+      "progress": 65,
+      "status": "In progress",
+      "milestone": "Next milestone · Detailed design approval",
+      "subcategories": [
+        {
+          "name": "Pre-concept"
+        },
+        {
+          "name": "Concept",
+          "milestones": [
+            {
+              "name": "Concept",
+              "start": "2025-01-01",
+              "end": "2025-06-01",
+              "colorIndex": 1
+            }
+          ]
+        },
+        {
+          "name": "Schematic",
+          "milestones": [
+            {
+              "name": "Schematic",
+              "start": "2025-06-01",
+              "end": "2026-07-01",
+              "colorIndex": 2
+            }
+          ]
+        },
+        {
+          "name": "Detail design"
+        }
+      ],
+      "milestones": [
+        {
+          "name": "Preconcept",
+          "start": "2024-11-01",
+          "end": "2025-01-01",
+          "colorIndex": 0
+        }
+      ]
+    },
+    {
+      "name": "Tender",
+      "progress": 0,
+      "status": "Planned",
+      "milestone": "Next milestone not set",
+      "subcategories": []
+    },
+    {
+      "name": "IFC",
+      "progress": 0,
+      "status": "Planned",
+      "milestone": "Next milestone not set",
+      "subcategories": []
+    },
+    {
+      "name": "Construction",
+      "progress": 0,
+      "status": "Planned",
+      "milestone": "Next milestone · Site mobilisation",
+      "subcategories": []
+    }
+  ]
+}
