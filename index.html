@@ -117,7 +117,7 @@
 </style>
 <main>
 <header><p class="muted">Noor Dashboard</p><h1>Project Dashboard</h1><p class="muted">Review the project stages and milestones.</p>
-<div class="actions"><button type="button" class="secondary" id="export-data">Download backup</button><button type="button" class="secondary" id="import-data">Restore backup</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div><p class="muted" id="backup-status" role="status"></p></header>
+<div class="actions"><button type="button" class="secondary" id="export-data">Download backup</button><button type="button" class="secondary" id="import-data">Restore backup</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div><p class="muted" id="backup-status" role="status"></p><p class="muted" id="sync-status" role="status" hidden></p><p class="muted" id="sign-out" hidden><a href="logout">Sign out</a></p></header>
 <article aria-labelledby="project"><div class="ribbon" aria-hidden="true"></div><div class="inner">
 <small>Project</small><h2 id="project">Oysta By Richmind</h2>
 <div class="heading" style="margin-top:18px"><strong>Project stages</strong> <small>Status and progress follow the milestone dates</small><button id="add" type="button" aria-expanded="false" aria-controls="stage-form">+ Add stage</button></div>
@@ -465,7 +465,10 @@ function buildDateForm(stage){
  return editor;
 }
 function persistStages(){
- try { localStorage.setItem(key,JSON.stringify(stages)); return true; } catch { return false; }
+ let saved=false;
+ try { localStorage.setItem(key,JSON.stringify(stages)); saved=true; } catch {}
+ if(sharedMode){ scheduleSharedSave(); return true; }
+ return saved;
 }
 const dateLabel=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 function displayDate(iso){
@@ -808,6 +811,99 @@ backupFile.onchange=async ()=>{
  backupStatus.textContent=persistStages()?'Backup restored.':'Backup restored for this session.';
 };
 
+// Shared mode: opened from the office server (Start-Dashboard.bat), every change is saved on
+// that PC so everyone sees the same dashboard. Opened as a file, it works in this browser only.
+const sharedMode=location.protocol==='http:' || location.protocol==='https:';
+const syncStatus=document.querySelector('#sync-status');
+let sharedVersion=null;
+let reachable=null;
+let saveTimer=null;
+let saving=false;
+let saveAgain=false;
+function showSync(text){
+ syncStatus.hidden=!text;
+ syncStatus.textContent=text;
+}
+function busy(){
+ const active=document.activeElement;
+ return !form.hidden || !milestoneForm.hidden || ['INPUT','TEXTAREA','SELECT'].includes(active?.tagName) || saving || saveTimer!==null;
+}
+function applyShared(data){
+ stages=includeDefaultStages(data.stages);
+ sharedVersion=data.version;
+ try { localStorage.setItem(key,JSON.stringify(stages)); } catch {}
+ if(!stages.some(stage=>stage.name===selectedName)) selectedName=stages[0].name;
+ renderStages();
+}
+async function loadShared(){
+ try {
+   const response=await fetch('api/stages',{cache:'no-store'});
+   if(response.status===401){ location.reload(); return; }
+   if(!response.ok) throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(!Array.isArray(data.stages)){
+     sharedVersion=data.version;
+     scheduleSharedSave();
+   } else if(data.version!==sharedVersion && !busy()){
+     applyShared(data);
+   }
+   if(reachable!==true) showSync('Shared · changes are saved on the office PC.');
+   reachable=true;
+ } catch {
+   reachable=false;
+   showSync('Can’t reach the office PC · changes stay in this browser for now.');
+ }
+}
+function scheduleSharedSave(){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(saveShared,400);
+}
+async function saveShared(){
+ saveTimer=null;
+ if(saving){ saveAgain=true; return; }
+ if(sharedVersion===null){
+   showSync('Can’t reach the office PC · this change is kept in this browser only.');
+   return;
+ }
+ saving=true;
+ try {
+   const response=await fetch('api/stages',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseVersion:sharedVersion,stages})});
+   if(response.status===401){
+     showSync('You were signed out, so this change was not saved on the office PC. Sign in again and make it again.');
+     setTimeout(()=>location.reload(),4000);
+     return;
+   }
+   if(response.status===409){
+     const latest=await response.json();
+     saving=false;
+     saveAgain=false;
+     milestoneForm.hidden=true;
+     applyShared(latest);
+     showSync('Someone else changed the dashboard at the same time. Their version is shown now, so please make your last change again.');
+     return;
+   }
+   if(!response.ok) throw new Error('HTTP '+response.status);
+   sharedVersion=(await response.json()).version;
+   reachable=true;
+   showSync('Shared · saved on the office PC at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.');
+ } catch {
+   reachable=false;
+   showSync('Can’t reach the office PC · your last change is kept in this browser and is sent with your next change.');
+ } finally {
+   saving=false;
+ }
+ if(saveAgain){
+   saveAgain=false;
+   saveShared();
+ }
+}
+
 renderStages();
+if(sharedMode){
+ document.querySelector('#sign-out').hidden=false;
+ loadShared();
+ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') loadShared(); });
+ setInterval(()=>{ if(document.visibilityState==='visible') loadShared(); },30000);
+}
 </script>
 </html>
