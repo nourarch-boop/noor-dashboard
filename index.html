@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Dashboard — Stage and color preview</title>
+<title>Noor Dashboard — Oysta By Richmind</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#18243a;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{width:min(1440px,94%);margin:36px auto}header{margin-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em}h2{font-size:22px}small,.muted{color:#52617a}article{background:white;border:1px solid #d9e0eb;border-radius:16px;overflow:hidden}.inner{padding:24px}.ribbon{height:14px;background:linear-gradient(90deg,#d9d9d9,#ef8a6c 37%,#1e92ff 67%,#b8dcfe)}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stages{display:grid;list-style:none;padding:0;gap:12px;margin:20px 0 0}.stage{border:1px solid #d9e0eb;border-radius:10px;padding:14px 16px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.badge{font-size:13px;padding:3px 8px;border-radius:5px;white-space:nowrap;background:#eef1f6;color:#52617a}.active{background:#e6f5ec;color:#17643e}.track{height:6px;background:#e8edf6;border-radius:4px;margin:8px 0}.bar{height:100%;background:#244cce;border-radius:4px}label{display:block;font-weight:600;margin-bottom:5px}button,input,select{font:inherit;border-radius:7px;padding:8px 10px}button{background:#244cce;color:white;border:1px solid #244cce;cursor:pointer;font-weight:600}button.secondary{background:white;color:#244cce}input,select{width:100%;color:inherit;background:white;border:1px solid #8492a8}:focus-visible{outline:2px solid #244cce;outline-offset:3px}form{margin-top:16px;padding:14px;background:#f3f5fa;border-radius:8px}.actions{margin-top:10px;display:flex;gap:8px}.note{margin-top:14px}#feedback:not(:empty){margin-top:12px}@media(max-width:720px){.inner{padding:16px}}
 
@@ -116,11 +116,11 @@
 .timeline .milestone-guide{border-inline-start-color:var(--milestone-color)}
 </style>
 <main>
-<header><p class="muted">Windows desktop · Design preview</p><h1>Project Dashboard</h1><p class="muted">Review the project stages and milestones.</p>
+<header><p class="muted">Noor Dashboard</p><h1>Project Dashboard</h1><p class="muted">Review the project stages and milestones.</p>
 <div class="actions"><button type="button" class="secondary" id="export-data">Download backup</button><button type="button" class="secondary" id="import-data">Restore backup</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div><p class="muted" id="backup-status" role="status"></p></header>
 <article aria-labelledby="project"><div class="ribbon" aria-hidden="true"></div><div class="inner">
 <small>Project</small><h2 id="project">Oysta By Richmind</h2>
-<div class="heading" style="margin-top:18px"><strong>Project stages</strong> <small>Illustrative progress and milestones</small><button id="add" type="button" aria-expanded="false" aria-controls="stage-form">+ Add stage</button></div>
+<div class="heading" style="margin-top:18px"><strong>Project stages</strong> <small>Status and progress follow the milestone dates</small><button id="add" type="button" aria-expanded="false" aria-controls="stage-form">+ Add stage</button></div>
 <form id="stage-form" hidden><label for="stage-name">Stage name</label><input id="stage-name" placeholder="e.g. Handover" required maxlength="80"><div class="actions"><button type="submit">Add stage</button><button id="cancel" class="secondary" type="button">Cancel</button></div></form>
 <p id="feedback" role="status" class="muted"></p><section class="timeline" aria-labelledby="timeline-title"><div class="heading"><h3 id="timeline-title">Stage timeline</h3><button type="button" class="secondary" id="timeline-zoom" aria-pressed="false">Show months and weeks</button></div><p class="muted">Nov 2024 – Dec 2030 · Scroll to zoom. Drag with the middle mouse button to pan.</p><p class="muted">Click a stage row to add a milestone. Select a milestone bar to view or edit it.</p><div id="stage-timeline" class="timeline-scroll overview" role="region" aria-label="Scrollable stage calendar" tabindex="0"></div><div id="timeline-legend"></div>
 <form id="milestone-form" hidden>
@@ -133,11 +133,35 @@
 </main>
 <script>
 const designPhases=['Pre-concept','Concept','Schematic','Detail design'];
+// Recovered Oysta project data: a browser with no saved dashboard opens with this.
 const defaults=[
- {name:'Design',progress:65,status:'In progress',milestone:'Next milestone · Detailed design approval'},
- {name:'Tender',progress:0,status:'Planned',milestone:'Next milestone not set'},
- {name:'IFC',progress:0,status:'Planned',milestone:'Next milestone not set'},
- {name:'Construction',progress:0,status:'Planned',milestone:'Next milestone · Site mobilisation'}
+ {name:'Design',progress:65,status:'In progress',milestone:'Next milestone · Detailed design approval',
+  milestones:[{name:'Preconcept',start:'2024-11-01',end:'2025-01-01',colorIndex:0}],
+  subcategories:[
+   {name:'Pre-concept'},
+   {name:'Concept',milestones:[{name:'Concept',start:'2025-01-01',end:'2025-06-01',colorIndex:1}]},
+   {name:'Schematic',milestones:[{name:'Schematic',start:'2025-06-01',end:'2026-07-01',colorIndex:2}]},
+   {name:'Detail design',milestones:[{name:'Detail Design',start:'2026-07-15',end:'2027-02-02',colorIndex:3}]}
+  ]},
+ {name:'Tender',progress:0,status:'Planned',milestone:'Next milestone not set',subcategories:[],
+  milestones:[
+   {name:'Shoring works',start:'2025-08-10',end:'2025-11-15',colorIndex:4},
+   {name:'Piling works',start:'2026-08-10',end:'2026-12-31',colorIndex:5}
+  ]},
+ {name:'IFC',progress:0,status:'Planned',milestone:'Next milestone not set',subcategories:[]},
+ {name:'Construction',progress:0,status:'Planned',milestone:'Next milestone · Site mobilisation',subcategories:[],
+  milestones:[
+   {name:'Shoring works',start:'2026-01-02',end:'2026-12-15',colorIndex:6},
+   {name:'Piling works',start:'2027-01-01',end:'2027-10-30',colorIndex:7}
+  ]},
+ {name:'Authority Approvals',progress:0,status:'Planned',milestone:'Next milestone not set',subcategories:[],
+  milestones:[
+   {name:'Preconcept',start:'2024-12-01',end:'2024-12-23',colorIndex:8},
+   {name:'Concept approval',start:'2025-03-01',end:'2025-04-08',colorIndex:9},
+   {name:'Concept approval R2',start:'2025-08-01',end:'2025-09-01',colorIndex:10},
+   {name:'Concept approval R3',start:'2026-06-01',end:'2026-06-30',colorIndex:11},
+   {name:'Preliminary Design submission',start:'2026-10-01',end:'2026-12-31',colorIndex:12}
+  ]}
 ];
 function includeDefaultStages(saved){
  const result=saved.slice();
@@ -145,12 +169,12 @@ function includeDefaultStages(saved){
    if(result.some(item=>item.name.toLowerCase()===stage.name.toLowerCase())) continue;
    const next=defaults.slice(index+1).find(candidate=>result.some(item=>item.name===candidate.name));
    const position=next?result.findIndex(item=>item.name===next.name):result.length;
-   result.splice(position,0,stage);
+   result.splice(position,0,structuredClone(stage));
  }
  return result;
 }
 const key='project-dashboard-preview-stages-v1';
-let stages=defaults.slice();
+let stages=structuredClone(defaults);
 let selectedName=defaults[0].name;
 try { const saved=JSON.parse(localStorage.getItem(key)); if(Array.isArray(saved)) stages=includeDefaultStages(saved); } catch {}
 const list=document.querySelector('#stages');
@@ -229,7 +253,7 @@ const stageColors=new Map([
 ]);
 const additionalColors=['#a52459','#086e87','#715a00','#a13231','#426729','#4b4b86'];
 function stageColor(stage,index){
- return stageColors.get(stage.name) ?? additionalColors[(index-defaults.length+additionalColors.length)%additionalColors.length];
+ return stageColors.get(stage.name) ?? additionalColors[(index-stageColors.size+additionalColors.length)%additionalColors.length];
 }
 function renderStages(){
  assignMissingMilestoneColors();
@@ -255,16 +279,39 @@ function renderStages(){
  renderDetail(stages.find(stage=>stage.name===selectedName) ?? stages[0]);
  renderTimeline();
 }
+function todayUTC(){
+ const now=new Date();
+ return Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+}
+// Status, progress and the next-milestone line come from the stage's milestone dates.
+// A stage without milestones keeps the status stored with it.
+function stageSummary(stage){
+ const ranges=[stage,...subcategoriesFor(stage)].flatMap(owner=>owner.milestones ?? []).map(milestone=>{
+   const start=milestone.start ?? milestone.date;
+   return {name:milestone.name,start:Date.parse(start),end:Date.parse(milestone.end || start)};
+ }).filter(range=>Number.isFinite(range.start) && Number.isFinite(range.end));
+ if(!ranges.length) return {status:stage.status,progress:stage.progress,text:stage.progress+'% complete · '+stage.milestone};
+ const today=todayUTC();
+ const done=ranges.filter(range=>range.end<today).length;
+ const current=ranges.filter(range=>range.start<=today && today<=range.end).sort((a,b)=>a.end-b.end)[0];
+ const upcoming=ranges.filter(range=>range.start>today).sort((a,b)=>a.start-b.start)[0];
+ const status=done===ranges.length?'Complete':current || done?'In progress':'Planned';
+ const next=current?'Now · '+current.name+' until '+dateLabel.format(current.end)
+   :upcoming?'Next milestone · '+upcoming.name+' from '+dateLabel.format(upcoming.start)
+   :'All milestones complete';
+ return {status,progress:Math.round(100*done/ranges.length),text:done+' of '+ranges.length+(ranges.length===1?' milestone':' milestones')+' done · '+next};
+}
 function renderDetail(stage){
+ const summary=stageSummary(stage);
  const entry=element('div','stage');
  const row=element('div','row');
- row.append(element('h3','stage-name',stage.name),element('span',stage.status==='In progress'?'badge active':'badge',stage.status));
+ row.append(element('h3','stage-name',stage.name),element('span',summary.status==='In progress'?'badge active':'badge',summary.status));
  const track=element('div','track');
  track.setAttribute('aria-hidden','true');
  const bar=element('div','bar');
- bar.style.width=stage.progress+'%';
+ bar.style.width=summary.progress+'%';
  track.append(bar);
- entry.append(row,track,element('small','',stage.progress+'% complete · '+stage.milestone));
+ entry.append(row,track,element('small','',summary.text));
  entry.append(buildSubcategories(stage));
  entry.append(buildDateForm(stage));
  detail.replaceChildren(entry);
@@ -478,7 +525,7 @@ function buildRuler(percent){
    tick.style.width=(percent(Math.min(date+7*dayMs,limit))-percent(date))+'%';
    ruler.append(tick);
  }
- for(const [date,label] of [[timelineStart,'Nov 2024'],...[2026,2027,2028,2029,2030].map(year=>[Date.UTC(year,0,1),String(year)]),[timelineEnd,'Dec 2030']]){
+ for(const [date,label] of [...[2025,2026,2027,2028,2029,2030].map(year=>[Date.UTC(year,0,1),String(year)]),[timelineEnd,'Dec 2030']]){
    const year=element('small','ruler-year',label);
    year.style.left=percent(date)+'%';
    ruler.append(year);
